@@ -309,6 +309,28 @@ class MediaBrowserHub:
         # await self._async_needs_authentication()
         # return await self._async_rest_get_json(ApiUrl.ITEMS, params)
 
+    async def async_get_item(self, item_id: str) -> dict[str, Any] | None:
+        """Get a single item from the authenticated user's library."""
+        if self.server_type == ServerType.EMBY:
+            await self._async_needs_authentication()
+            encoded_id = urllib.parse.quote(item_id, safe="")
+            try:
+                return await self._async_rest_get_json(
+                    f"{ApiUrl.USERS}/{self.user_id}{ApiUrl.ITEMS}/{encoded_id}"
+                )
+            except aiohttp.ClientResponseError as err:
+                if err.status != 404:
+                    raise
+            # A folder advertised by the library listing can have no item record.
+            items = await self.async_get_libraries()
+        else:
+            result = await self.async_get_items({Query.IDS: item_id})
+            items = result.get(Response.ITEMS, [])
+
+        return next(
+            (item for item in items if str(item.get(Item.ID, "")) == item_id), None
+        )
+
     async def async_get_libraries(self) -> list[dict[str, Any]]:
         """Gets the current server libraries."""
         await self._async_needs_authentication()

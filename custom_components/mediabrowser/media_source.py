@@ -23,8 +23,6 @@ from .const import (
     TITLE_NONE,
     ImageType,
     Item,
-    Query,
-    Response,
     ServerType,
 )
 from .errors import BrowseMediaError
@@ -63,11 +61,7 @@ class MBSource(MediaSource):
 
         hub = self.hubs[parts[0]]
 
-        media_item = (
-            await hub.async_get_items(
-                {Query.FIELDS: Item.MEDIA_SOURCES, Query.IDS: parts[1]}
-            )
-        )[Response.ITEMS][0]
+        media_item = await get_item(hub, parts[1])
 
         url: str | None = None
         match media_item.get(Item.MEDIA_TYPE, ""):

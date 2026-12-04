@@ -503,14 +503,18 @@ def _make_virtual_subfolders(
     return [_make_virtual_subfolder(virtual_id, item, parent_id) for item in items]
 
 
+async def _get_item_by_id(hub: MediaBrowserHub, item_id: str) -> dict[str, Any]:
+    item = await hub.async_get_item(item_id)
+    if item is None:
+        raise BrowseMediaError(f"Cannot find item {item_id}")
+    return item
+
+
 async def get_item(hub: MediaBrowserHub, item_id: str) -> dict[str, Any]:
     """Parse an item identifier and gets the corresponding item."""
     parts = item_id.split("/")
     if len(parts) == 1:
-        try:
-            return (await hub.async_get_items({Query.IDS: item_id}))[Response.ITEMS][0]
-        except (KeyError, IndexError) as idx:
-            raise BrowseMediaError(f"Cannot find item {item_id}") from idx
+        return await _get_item_by_id(hub, item_id)
 
     if len(parts) == 2:
         return _make_virtual_folder(parts[0], parts[1])
@@ -526,12 +530,7 @@ async def get_item(hub: MediaBrowserHub, item_id: str) -> dict[str, Any]:
                     {Item.ID: parts[2], Item.NAME: parts[2], Item.TYPE: ItemType.YEAR}
                 )
             case _:
-                try:
-                    item = (await hub.async_get_items({Query.IDS: parts[2]}))[
-                        Response.ITEMS
-                    ][0]
-                except (KeyError, IndexError) as idx:
-                    raise BrowseMediaError(f"Cannot find item {item_id}") from idx
+                item = await _get_item_by_id(hub, parts[2])
         return _make_virtual_subfolder(parts[0], item, parts[1])
 
     raise BrowseMediaError(f"Invalid item identifier {item_id}")
@@ -556,7 +555,7 @@ async def _get_virtual_children(
             case _:
                 raise BrowseMediaError(f"Unknown virtual folder type: {parts[0]}")
 
-    library = (await hub.async_get_items({"Ids": parts[1]}))[Response.ITEMS][0]
+    library = await _get_item_by_id(hub, parts[1])
     match library[Item.COLLECTION_TYPE]:
         case CollectionType.MOVIES:
             query[Query.INCLUDE_ITEM_TYPES] = ItemType.MOVIE
