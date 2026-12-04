@@ -6,9 +6,6 @@
 
 [![License][license-shield]](LICENSE)
 
-[![hacs][hacsbadge]][hacs]
-
-
 _Home Assistant integration for [Emby][emby] and [Jellyfin][jellyfin]._
 
 
@@ -25,15 +22,16 @@ This integration support both media server types and can manage multiple servers
 - [Play Media Service][play_media] allowing you to play anything from your libraries based on various search criteria
 - [Events][events] for pretty much every message sent by the server
 
-## Installation
+## Install from Home Assistant Marketplace
 
-1. Using the tool of choice open the directory (folder) for your HA configuration (where you find `configuration.yaml`).
-1. If you do not have a `custom_components` directory (folder) there, you need to create it.
-1. In the `custom_components` directory (folder) create a new folder called `mediabrowser`.
-1. Download _all_ the files from the `custom_components/mediabrowser/` directory (folder) in this repository or download the latest release
-1. Place the files you downloaded in the new directory (folder) you created.
-1. Restart Home Assistant
-1. In the HA UI go to "Configuration" -> "Integrations" click "+" and search for `mediabrowser`
+[![Open MediaBrowser in Home Assistant Marketplace][marketplace-badge]][marketplace-install]
+
+1. Open the link above and confirm your Home Assistant instance.
+2. Add the custom repository if prompted. Connect GitHub in Marketplace if you have not already done so.
+3. Select **Install** on the MediaBrowser page. Restart Home Assistant if Marketplace prompts you to.
+4. If the setup form does not open automatically, go to **Settings → Devices & services → Add integration** and search for **MediaBrowser**. Follow the [configuration steps](#configuration) to connect Emby or Jellyfin.
+
+You can also open **Settings → Marketplace → Add from link** and enter `https://github.com/gacopl/ha-mediabrowser`.
 
 ## Configuration
 
@@ -271,6 +269,10 @@ Various events can be fired by the integration, all of them starting with `media
 
 
 
+## Credits
+
+Thanks to [rumbu13](https://github.com/rumbu13) for creating the [original MediaBrowser integration](https://github.com/rumbu13/ha-mediabrowser) and making it available to the Home Assistant community. This fork builds on that work.
+
 ## Contributions are welcome!
 
 If you want to contribute to this please read the [Contribution guidelines](CONTRIBUTING.md)
@@ -283,14 +285,14 @@ If you want to contribute to this please read the [Contribution guidelines](CONT
 [buymecoffeebadge]: https://img.shields.io/badge/buy%20me%20a%20coffee-donate-yellow.svg?style=for-the-badge
 [commits-shield]: https://img.shields.io/github/commit-activity/y/rumbu13/ha-mediabrowser.svg?style=for-the-badge
 [commits]: https://github.com/rumbu13/ha-mediabrowser/commits/main
-[hacs]: https://github.com/hacs/integration
-[hacsbadge]: https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge
+[marketplace-badge]: https://my.home-assistant.io/badges/marketplace_repository.svg
+[marketplace-install]: https://my.home-assistant.io/redirect/marketplace_repository/?owner=gacopl&repository=ha-mediabrowser&category=integration
 [forum-shield]: https://img.shields.io/badge/community-forum-brightgreen.svg?style=for-the-badge
 [forum]: https://community.home-assistant.io/
 [license-shield]: https://img.shields.io/github/license/rumbu13/ha-mediabrowser.svg?style=for-the-badge
 [maintenance-shield]: https://img.shields.io/badge/maintainer-rumbu13-blue.svg?style=for-the-badge
-[releases-shield]: https://img.shields.io/github/release/rumbu13/ha-mediabrowser.svg?style=for-the-badge
-[releases]: https://github.com/rumbu13/ha-mediabrowser/releases
+[releases-shield]: https://img.shields.io/github/release/gacopl/ha-mediabrowser.svg?style=for-the-badge
+[releases]: https://github.com/gacopl/ha-mediabrowser/releases
 
 [services]: #services
 [events]: #events
