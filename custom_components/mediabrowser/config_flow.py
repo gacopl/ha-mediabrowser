@@ -87,7 +87,8 @@ class MediaBrowserConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore
     ) -> FlowResult:
         """Handle the initial discovery step."""
 
-        self.available_servers = {server[Server.ID]: server for server in discover_mb()}
+        servers = await self.hass.async_add_executor_job(discover_mb)
+        self.available_servers = {server[Server.ID]: server for server in servers}
         for entry in self._async_current_entries(include_ignore=True):
             if entry.unique_id is not None:
                 self.available_servers.pop(entry.unique_id, None)
@@ -234,20 +235,17 @@ class MediaBrowserConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Get the options flow for this handler."""
-        return MediaBrowserOptionsFlow(config_entry)
+        return MediaBrowserOptionsFlow()
 
 
 class MediaBrowserOptionsFlow(OptionsFlow):
     """Handle an option flow for Media Browser (Emby/Jellyfin)."""
 
-    def __init__(self, config_entry: ConfigEntry) -> None:
-        self.config_entry = config_entry
-        self.options = deepcopy(dict(config_entry.options))
-
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None  # pylint: disable=W0613
     ) -> FlowResult:
         """Handle the initial step."""
+        self.options = deepcopy(dict(self.config_entry.options))
         return self.async_show_menu(
             step_id="init",
             menu_options=[

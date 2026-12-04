@@ -10,7 +10,6 @@ from datetime import datetime
 from typing import Any, Awaitable
 
 import aiohttp
-import async_timeout
 from homeassistant.const import CONF_USERNAME, CONF_NAME, CONF_PASSWORD, CONF_URL
 from homeassistant.util import uuid
 
@@ -418,12 +417,13 @@ class MediaBrowserHub:
         await self._async_needs_authentication()
         await self._async_needs_sessions()
         if websocket:
-            if self._ws_loop is None or self._ws_loop.done:
+            if self._ws_loop is None or self._ws_loop.done():
                 self._ws_loop = asyncio.ensure_future(self._async_ws_loop())
 
     async def async_stop(self) -> None:
         """Disconnect from the media server."""
-        if self._ws_loop is not None and not self._ws_loop.done:
+        self._abort = True
+        if self._ws_loop is not None and not self._ws_loop.done():
             self._ws_loop.cancel()
         await self._async_ws_disconnect()
         self._ws_loop = None
@@ -492,7 +492,7 @@ class MediaBrowserHub:
     ) -> aiohttp.ClientResponse:
         url = self._rest_url + url
         params = self._default_params | (params or {})
-        async with async_timeout.timeout(self.timeout):
+        async with asyncio.timeout(self.timeout):
             result = await self._rest.post(
                 url,
                 json=data,
@@ -519,7 +519,7 @@ class MediaBrowserHub:
     ) -> aiohttp.ClientResponse:
         url = self._rest_url + url
         params = self._default_params | (params or {})
-        async with async_timeout.timeout(self.timeout):
+        async with asyncio.timeout(self.timeout):
             result = await self._rest.get(
                 url, params=params, headers=self._default_headers, raise_for_status=True
             )
@@ -540,7 +540,7 @@ class MediaBrowserHub:
     async def _async_ws_connect(self) -> None:
         _LOGGER.debug("Connecting to %s", self._ws_url)
         self._abort = False
-        async with async_timeout.timeout(self.timeout):
+        async with asyncio.timeout(self.timeout):
             self._ws = await self._rest.ws_connect(self._ws_url)
         await self._ws.send_str('{"MessageType":"SessionsStart", "Data": "0,1500"}')
         if self.send_activity_events:
@@ -635,7 +635,7 @@ class MediaBrowserHub:
             if self.api_key is not None:
                 auth += f', Token="{self.api_key}"'
                 self._ws_url += f"?api_key={self.api_key}"
-            self._default_headers["X-Emby-Authorization"] = auth
+            self._default_headers["Authorization"] = auth
         else:
             self._ws_url += "/embywebsocket"
             self._default_params["X-Emby-Client"] = self.client_name
