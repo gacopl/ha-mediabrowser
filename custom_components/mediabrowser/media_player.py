@@ -31,6 +31,7 @@ from .browse_media import async_browse_media_id
 from .const import (
     CONF_PURGE_PLAYERS,
     DATA_HUB,
+    DEFAULT_PURGE_PLAYERS,
     DOMAIN,
     MANUFACTURER_MAP,
     MEDIA_TYPE_MAP,
@@ -123,7 +124,7 @@ async def async_setup_entry(
         if (
             new_session is None
             and old_session is not None
-            and CONF_PURGE_PLAYERS in entry.options
+            and entry.options.get(CONF_PURGE_PLAYERS, DEFAULT_PURGE_PLAYERS)
         ):
             entity_registry = entreg.async_get(hass)
             if player_entity := next(
